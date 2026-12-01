@@ -257,3 +257,9 @@ lavTestLRT(fit_configural, fit_thresholds, fit_metric, fit_scalar, fit_strict)
 
 
 ```
+# Robust fit indices
+```{r}
+
+lavTestLRT(fit_configural, fit_thresholds, fit_metric, fit_scalar, fit_strict)
+
+```
