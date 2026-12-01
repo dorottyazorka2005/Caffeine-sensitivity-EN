@@ -12,7 +12,7 @@ editor_options:
 library(tidyverse)
 library(lavaan)
 library(semTools)
-
+library(blavaan)
 ```
 
 # Read csv
@@ -116,6 +116,51 @@ summary(
   fit.measures = TRUE,
   standardized = TRUE
 )
+```
+
+# Response frequency for every item per category
+```{r}
+response_frequency <- caff_sens_invariance_en %>%
+  select(sample, caff_intox_revised_1:caff_intox_revised_12) %>%
+  pivot_longer(
+    cols = starts_with("caff_intox_revised_"),
+    names_to = "item",
+    values_to = "response"
+  ) %>%
+  filter(!is.na(response)) %>%
+  count(sample, item, response) %>%
+  complete(sample, item, response = 1:5, fill = list(n = 0)) %>%
+  pivot_wider(
+    names_from = response,
+    values_from = n,
+    names_prefix = "Category_"
+  ) %>%
+  arrange(item, sample)
+
+response_frequency
+print(response_frequency, n = 24)
+
+```
+# Configural invariance - Bayesian 
+## There are zero responses in the older aged sample for item 12 in category 5
+```{r}
+fit_configural_en_bayes <- bcfa(
+  model = bifactor_model_caff_sens_en,
+  data = caff_sens_invariance_en,
+  ordered = ordinal_items,
+  group = "sample",
+  parameterization = "theta",
+  std.lv = TRUE,
+  target = "stan",
+  n.chains = 4,
+  burnin = 2000,
+  sample = 4000,
+  seed = 2026,
+  allow.empty.cell = TRUE
+)
+
+summary(fit_configural_en_bayes)
+
 ```
 
 # Threshold invariance
