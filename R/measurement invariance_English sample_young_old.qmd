@@ -34,12 +34,48 @@ english_young <- read.csv("../data/clean/caffeine_sensitivity_english_clean.csv"
 caff_sens_invariance_en <- bind_rows(english_young, english_old)
 
 ```
-# Determining group order
+# Organizing into two categories
 ```{r}
+caff_sens_invariance_en <- caff_sens_invariance_en %>%
+  mutate(age_group = ifelse(age < 30, "Under 30", "30 and above"))
+
+#Defining the order
 caff_sens_invariance_en$sample <- factor(
   caff_sens_invariance_en$sample,
   levels = c("young ages", "old ages"))
 
+#Number of participants in each group
+table(caff_sens_invariance_en$age_group, useNA = "always") # There is 558 participants in category "30 or above", while 445 participants are in category "under 30"
+```
+
+# Examining whether every response categories have any values
+```{r}
+table(
+      caff_sens_invariance_en$age_group,
+      caff_sens_invariance_en$caff_intox_revised_12
+ )
+
+response_frequency <- caff_sens_invariance_en %>%
+  pivot_longer(
+    cols = caff_intox_revised_1:caff_intox_revised_12,
+    names_to = "item",
+    values_to = "response"
+  ) %>%
+  count(age_group, item, response) %>%
+  complete(
+    age_group,
+    item,
+    response = 1:5,
+    fill = list(n = 0)
+  ) %>%
+  pivot_wider(
+    names_from = response,
+    values_from = n,
+    names_prefix = "Category_"
+  ) %>%
+  arrange(item, age_group)
+
+print(response_frequency, n = Inf)
 ```
 
 # Specifying model structure
