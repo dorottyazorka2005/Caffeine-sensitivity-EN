@@ -193,6 +193,7 @@ standardizedSolution(fit_1ESEM)
 ```
 
 ### First-order ESEM
+
 ```{r}
 
 model_2ESEM <- '
@@ -228,7 +229,9 @@ fitMeasures(
 standardizedSolution(fit_2ESEM)
 
 ```
+
 ### Bifactor ESEM
+
 ```{r}
 model_3ESEM <- '
   G =~ caff_intox_revised_1 +
@@ -279,8 +282,11 @@ fitMeasures(
 
 standardizedSolution(fit_3ESEM)
 ```
+
 ## CFA
+
 ### One-factor CFA
+
 ```{r}
 model_one_factor <- 'factor1 =~ 
 caff_intox_revised_1 + 
@@ -316,7 +322,9 @@ fit_one_factor <- cfa(model_one_factor,
 fitMeasures(fit_one_factor, c("cfi.robust", "tli.robust", "rmsea.robust", "srmr"))
 reliability(fit_one_factor)
 ```
+
 ### First-order CFA
+
 ```{r}
 model_first_order <- '
   F1 =~
@@ -357,11 +365,15 @@ fit_first_order <- cfa(
 fitMeasures(fit_first_order, c("cfi.robust", "tli.robust", "rmsea.robust", "srmr"))
 reliability(fit_first_order)
 ```
+
 ## Standardized ESEM loadings
+
 ```{r}
 standardizedSolution(model_2ESEM)
 ```
+
 ## Bifactor - first half of the dataset
+
 ```{r}
 model_bifactor_ESEM <- '
   efa("bi")*G  =~ caff_intox_revised_1 + caff_intox_revised_2 + caff_intox_revised_3 +
@@ -394,7 +406,9 @@ fit_bifactor_ESEM <- cfa(
 fitMeasures(fit_bifactor_ESEM, c("cfi.robust", "tli.robust", "rmsea.robust", "srmr"))
 standardizedSolution(fit_bifactor_ESEM)
 ```
+
 ## Bifactor - second half of the dataset
+
 ```{r}
 bifactor_model <- '
 
@@ -460,6 +474,7 @@ summary(
 ```
 
 ## CFA - Bifactor modell - on whole dataset
+
 ```{r}
 bifactor_model <- '
 
@@ -513,7 +528,9 @@ summary(
 reliability(fit_bifactor)
 
 ```
+
 ## CFA - Bifactor model - removing item 1
+
 ```{r}
 bi_model_without_1 <- '
 
@@ -567,6 +584,7 @@ reliability(fit_bi_without_1)
 ```
 
 ## CFA - Bifactor model - removing item 2
+
 ```{r}
 bi_model_without_2 <- '
 
@@ -619,6 +637,7 @@ reliability(fit_bi_without_2)
 ```
 
 ## CFA - Bifactor model - removing item 6
+
 ```{r}
 bi_model_without_6 <- '
 
@@ -669,7 +688,9 @@ summary(
 
 reliability(fit_bi_without_6)
 ```
+
 ## Bifactor CFA with all items and modification indices
+
 ```{r}
 mi_bifactor <- modindices(fit_bifactor)
 
@@ -678,7 +699,9 @@ mi_bifactor %>%
   select(lhs, op, rhs, mi, epc) %>%
   head(9)
 ```
+
 ## Allowing item 6 to load on both factors
+
 ```{r}
 bifactor_model_1 <- '
 
@@ -732,7 +755,9 @@ summary(
 
 reliability(fit_bifactor_1)
 ```
+
 ## Item 6 loading for both factors and removing item 1
+
 ```{r}
 bifactor_model_1.1 <- '
 
@@ -784,7 +809,9 @@ summary(
 
 reliability(fit_bifactor_1.1)
 ```
+
 ## Item 6 loading on both factors and removing item 2
+
 ```{r}
 bifactor_model_1.2 <- '
 
@@ -836,7 +863,9 @@ summary(
 
 reliability(fit_bifactor_1.2)
 ```
+
 ## Removing item 11 and correlating item 6 on both factors
+
 ```{r}
 bifactor_model_1 <- '
 
@@ -889,7 +918,9 @@ summary(
 
 reliability(fit_bifactor_1)
 ```
+
 ## Final bifactor modell - item 2 and 3 only loading on general factor, removing item 11 and item 6 has cross-loadings
+
 ```{r}
 bifactor_model_final <- '
 
@@ -944,7 +975,9 @@ semTools::compRelSEM(
   ord.scale = FALSE
 )
 ```
+
 ## Measurement invariance testing
+
 ```{r}
 #Importing datasets and joining them
 english <- read.csv("../data/clean/caffeine_sensitivity_english_clean.csv") %>%
@@ -962,4 +995,3 @@ hungarian <- read.csv("../data/clean/caffeine_sensitivity_hungarian_clean.csv") 
 
 caff_sens_invariance <- bind_rows(english, hungarian)
 ```
-

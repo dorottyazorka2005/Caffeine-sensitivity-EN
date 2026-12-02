@@ -20,6 +20,8 @@ library(blavaan)
 english_old <- read.csv("../data/raw/caff_sens_english_age.csv") %>%
   mutate(sample = "old ages") %>%
   select(sample, age, gender, caff_sens, caffeine_perday, caff_intox_revised_1:caff_intox_revised_12)
+
+write.csv(english_old, "../data/clean/caff_sens_english_old_age_clean.csv", row.names = FALSE)
 ```
 
 # Merging the two datasets: English sample - young and old ages
