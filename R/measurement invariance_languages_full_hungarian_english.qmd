@@ -5,6 +5,7 @@ editor: visual
 ---
 
 # Loading the datasets
+
 ```{r}
 whole_hungarian <- read.csv("../data/clean/caffeine_sensitivity_hungarian_clean.csv") %>%
   filter(if_all(
@@ -29,6 +30,7 @@ whole_dataset_hu_en <- bind_rows(whole_hungarian, whole_english)
 ```
 
 # Determining group order
+
 ```{r}
 whole_dataset_hu_en$sample <- factor(
   whole_dataset_hu_en$sample,
@@ -36,6 +38,7 @@ whole_dataset_hu_en$sample <- factor(
 ```
 
 # Specifying the model
+
 ```{r}
 bifactor_model_caff_sens <- '
 
@@ -87,6 +90,7 @@ summary(
 ```
 
 # Configural invariance
+
 ```{r}
 fit_configural_whole <- measEq.syntax(
   configural.model = bifactor_model_caff_sens,
@@ -105,6 +109,7 @@ summary(fit_configural_whole,fit.measures = TRUE, standardized = TRUE)
 ```
 
 # Thresholds invariance
+
 ```{r}
 fit_thresholds_whole <- measEq.syntax(
   configural.model = bifactor_model_caff_sens,
@@ -123,6 +128,7 @@ summary(fit_thresholds_whole,fit.measures = TRUE, standardized = TRUE)
 ```
 
 # Metric invariance
+
 ```{r}
 fit_metric_whole <- measEq.syntax(
   configural.model = bifactor_model_caff_sens,
@@ -139,6 +145,7 @@ fit_metric_whole <- measEq.syntax(
 ```
 
 # Scalar invariance
+
 ```{r}
 #Generating scalar syntax
 scalar_syntax <- measEq.syntax(
@@ -175,6 +182,7 @@ fit_scalar_whole <- cfa(
 ```
 
 # Strict invariance
+
 ```{r}
 # Applying parameterization to all 5 models when testing strict invariance
 strict_syntax <- measEq.syntax(
@@ -206,6 +214,7 @@ fit_strict_whole <- cfa(
 ```
 
 # Comparing each level of invariance
+
 ```{r}
 models <- list(
   Configural = fit_configural_whole,

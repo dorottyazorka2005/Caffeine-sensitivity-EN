@@ -5,7 +5,9 @@ editor: visual
 editor_options: 
   chunk_output_type: console
 ---
+
 #Loading libraries
+
 ```{r}
 library(tidyverse)
 library(lavaan)
@@ -14,6 +16,7 @@ library(semTools)
 ```
 
 #Importing datasets and joining them
+
 ```{r}
 english <- read.csv("../data/clean/caffeine_sensitivity_english_clean.csv") %>%
   filter(caff_intox_revised_13 == 4) %>%
@@ -30,14 +33,18 @@ hungarian <- read.csv("../data/clean/caffeine_sensitivity_hungarian_clean.csv") 
 
 caff_sens_invariance <- bind_rows(english, hungarian)
 ```
+
 #Determining group order
+
 ```{r}
 caff_sens_invariance$sample <- factor(
   caff_sens_invariance$sample,
   levels = c("Hungarian", "English"))
 
 ```
+
 #Model specification
+
 ```{r}
 bifactor_model_caff_sens <- '
 
@@ -90,6 +97,7 @@ summary(
 ```
 
 #Configural invariance
+
 ```{r}
 ordinal_items <- paste0(
   "caff_intox_revised_",
@@ -112,6 +120,7 @@ summary(fit_configural,fit.measures = TRUE, standardized = TRUE)
 ```
 
 #Threshold invariance
+
 ```{r}
 fit_thresholds <- measEq.syntax(
   configural.model = bifactor_model_caff_sens,
@@ -129,6 +138,7 @@ fit_thresholds <- measEq.syntax(
 ```
 
 #Metric invariance
+
 ```{r}
 fit_metric <- measEq.syntax(
   configural.model = bifactor_model_caff_sens,
@@ -144,8 +154,8 @@ fit_metric <- measEq.syntax(
 )
 ```
 
-#Scalar invariance
-##Fixing the scalar syntax (freeing the latent means)
+#Scalar invariance ##Fixing the scalar syntax (freeing the latent means)
+
 ```{r}
 #Generating scalar syntax
 scalar_syntax <- measEq.syntax(
@@ -181,8 +191,8 @@ fit_scalar <- cfa(
 
 ```
 
-#Strict invariance
-##Setting parameterization "theta" in strict invariance
+#Strict invariance ##Setting parameterization "theta" in strict invariance
+
 ```{r}
 # Applying parameterization to all 5 models when testing strict invariance
 strict_syntax <- measEq.syntax(
@@ -213,8 +223,8 @@ fit_strict <- cfa(
 )
 ```
 
+#Comparing each model
 
-#Comparing each model 
 ```{r}
 # Fit indices (CFI, TLI, RMSEA, SRMR, etc.)
 inv_summary@fit
@@ -228,6 +238,7 @@ inv_summary@nested
 ```
 
 #Comparison table
+
 ```{r}
 models <- list(
   Configural = fit_configural,
@@ -257,7 +268,9 @@ lavTestLRT(fit_configural, fit_thresholds, fit_metric, fit_scalar, fit_strict)
 
 
 ```
+
 # Robust fit indices
+
 ```{r}
 
 lavTestLRT(fit_configural, fit_thresholds, fit_metric, fit_scalar, fit_strict)

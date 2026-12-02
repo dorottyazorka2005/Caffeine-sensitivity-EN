@@ -6,8 +6,8 @@ editor_options:
   chunk_output_type: console
 ---
 
-
 # Loading libraries
+
 ```{r}
 library(tidyverse)
 library(lavaan)
@@ -16,6 +16,7 @@ library(blavaan)
 ```
 
 # Read csv
+
 ```{r}
 english_old <- read.csv("../data/raw/caff_sens_english_age.csv") %>%
   mutate(sample = "old ages") %>%
@@ -25,6 +26,7 @@ write.csv(english_old, "../data/clean/caff_sens_english_old_age_clean.csv", row.
 ```
 
 # Merging the two datasets: English sample - young and old ages
+
 ```{r}
 english_young <- read.csv("../data/clean/caffeine_sensitivity_english_clean.csv") %>%
   filter(caff_intox_revised_13 == 4) %>%
@@ -34,7 +36,9 @@ english_young <- read.csv("../data/clean/caffeine_sensitivity_english_clean.csv"
 caff_sens_invariance_en <- bind_rows(english_young, english_old)
 
 ```
+
 # Organizing into two categories
+
 ```{r}
 caff_sens_invariance_en <- caff_sens_invariance_en %>%
   mutate(age_group = ifelse(age < 30, "Under 30", "30 and above"))
@@ -49,6 +53,7 @@ table(caff_sens_invariance_en$age_group, useNA = "always") # There is 558 partic
 ```
 
 # Examining whether every response categories have any values
+
 ```{r}
 table(
       caff_sens_invariance_en$age_group,
@@ -79,6 +84,7 @@ print(response_frequency, n = Inf)
 ```
 
 # Specifying model structure
+
 ```{r}
 bifactor_model_caff_sens_en <- '
 
@@ -130,6 +136,7 @@ summary(
 ```
 
 # Configural invariance
+
 ```{r}
 ordinal_items <- paste0(
   "caff_intox_revised_",
@@ -157,6 +164,7 @@ summary(
 ```
 
 # Response frequency for every item per category
+
 ```{r}
 response_frequency <- caff_sens_invariance_en %>%
   select(sample, caff_intox_revised_1:caff_intox_revised_12) %>%
@@ -179,8 +187,11 @@ response_frequency
 print(response_frequency, n = 24)
 
 ```
-# Configural invariance - Bayesian 
+
+# Configural invariance - Bayesian
+
 ## There are zero responses in the older aged sample for item 12 in category 5
+
 ```{r}
 fit_configural_en_bayes <- bcfa(
   model = bifactor_model_caff_sens_en,
@@ -202,6 +213,7 @@ summary(fit_configural_en_bayes)
 ```
 
 # Threshold invariance
+
 ```{r}
 fit_thresholds_en <- measEq.syntax(
   configural.model = bifactor_model_caff_sens_en,
