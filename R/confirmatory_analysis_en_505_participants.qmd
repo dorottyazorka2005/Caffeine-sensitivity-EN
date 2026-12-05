@@ -1,0 +1,83 @@
+---
+title: "CFA - English sample - 505 participants"
+format: html
+editor: visual
+---
+
+# Libraries and loading dataset
+
+```{r}
+library(tidyverse)
+library(lavaan)
+library(semTools)
+
+confirmatory_en <- read.csv("../data/clean/caffeine_sensitivity_english_clean.csv") %>%
+  filter(caff_intox_revised_13 == 4,
+         if_all(caff_intox_revised_1:caff_intox_revised_12, ~ !is.na(.))) %>%
+  select(caff_intox_revised_1:caff_intox_revised_12) %>%
+  mutate(
+    across(
+      caff_intox_revised_1:caff_intox_revised_12,
+      ~ factor (.)
+    )
+  )
+
+```
+
+# Final bifactor modell - item 2 and 3 only loading on general factor, removing item 11 and item 6 has cross-loading
+```{r}
+bifactor_model_final <- '
+
+  G =~ caff_intox_revised_1 +
+       caff_intox_revised_2 +
+       caff_intox_revised_3 +
+       caff_intox_revised_4 +
+       caff_intox_revised_5 +
+       caff_intox_revised_6 +
+       caff_intox_revised_7 +
+       caff_intox_revised_8 +
+       caff_intox_revised_9 +
+       caff_intox_revised_10 +
+       caff_intox_revised_12
+
+  F1 =~ caff_intox_revised_1 +
+        caff_intox_revised_4 +
+        caff_intox_revised_6 
+        
+
+  F2 =~ caff_intox_revised_5 +
+        caff_intox_revised_6 +
+        caff_intox_revised_7 +
+        caff_intox_revised_8 +
+        caff_intox_revised_9 +
+        caff_intox_revised_10 +
+        caff_intox_revised_12
+
+  G ~~ 0*F1
+  G ~~ 0*F2
+  F1 ~~ 0*F2
+'
+
+fit_bifactor_final <- cfa(
+  bifactor_model_final,
+  data = data_clean,
+  estimator = "WLSMV",
+  ordered = TRUE,
+  std.lv = TRUE
+  )
+
+
+summary(
+  fit_bifactor_final,
+  fit.measures = TRUE,
+  standardized = TRUE
+)
+
+reliability(fit_bifactor_final)
+semTools::compRelSEM(
+  fit_bifactor_final,
+  ord.scale = FALSE
+)
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
